@@ -2,6 +2,8 @@
 
 **Do mutations arise by chance, or because the cell needs them?** Parallel bacterial cultures are grown from a few cells and plated on selective medium under three hypotheses: mutations arise spontaneously during growth, mutations are induced by the selective agent, or a mixture of the two that you set yourself. The counts of resistant colonies tell the hypotheses apart, and it is their spread that does it, not their average.
 
+Salvador Luria and Max Delbrück asked this in 1943 and settled it without ever watching a mutation happen; their **fluctuation test** is still the standard way to measure a mutation rate, from antibiotic resistance to cancer cells escaping a drug. Rerunning it here a few thousand times, its verdict holds — but the famous variance-to-mean ratio says more about how many tubes you set up than about the bacteria, and a mutation rate you can trust takes around a hundred cultures: with ten, the estimate lands anywhere between half and nearly twice the truth.
+
 **English** | [Türkçe](README.tr.md)
 
 ![Forty cultures per lane growing for 21 generations and being plated: scattered counts with two jackpots where mutations arise during growth, near-identical counts where they are induced on the plate](docs/media/hero.gif)
@@ -124,6 +126,19 @@ All figures come from `npm run measure` (seed 1943, default settings unless stat
 6. **Violated assumptions bias both methods quietly.** With a phenotypic lag of three generations the estimates centred on 0.12 ($p_0$) and 0.14 (likelihood) of the true rate with 100 cultures, close to $2^{-3}$. With mutants growing at 0.7 times the wild-type rate the likelihood estimate dropped to 0.89 while the $p_0$ estimate did not move, since it never looks at clone sizes.
 
 I expected the estimators to behave and the model to reproduce the textbook result, and both did. Nothing here disagrees with Luria and Delbrück's conclusion. What I had not expected was how weak the sample variance-to-mean ratio is as a number: the famous quantity depends on how many tubes were set up.
+
+## What it comes to
+
+**The 1943 conclusion holds.** Nothing here argues with it. Mutations in the model arise during growth, before the cells ever meet the selective agent, and the shape of the counts betrays it every time: a plate crowded with colonies next to a plate with none is the signature of a mutation that happened early in one tube and late or never in another. Induction cannot produce that pattern, and the control lane — one culture split into many samples — shows the plating itself adds almost no spread.
+
+What the simulation adds is a caution about the numbers people quote from the test.
+
+- **The average is the wrong summary.** In a typical set of 40 cultures the mean colony count sits below its own expected value about nine times in ten, because that expectation rides on rare jackpot tubes most experiments never see.
+- **The variance-to-mean ratio belongs to the experiment, not the organism.** Same bacteria, same mutation rate: about 14 with ten cultures, about 100 with a hundred. It is a dependable way to say "not Poisson" and close to meaningless as a number to carry between papers.
+- **A mutation rate needs tubes.** Ten cultures put the estimate anywhere between half and nearly twice the truth; a hundred bring it inside roughly ±20%.
+- **A broken assumption does not announce itself.** Give the mutants a three-generation lag before they can grow on the plate, or let them grow more slowly than the wild type, and both estimators return a confident, wrong number.
+
+In one line: trust what the fluctuation test says about the question it was built for, and treat any single number it hands you as something that depends on how the experiment was laid out.
 
 ## Controls
 

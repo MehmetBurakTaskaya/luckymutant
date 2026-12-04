@@ -44,9 +44,20 @@
       <div class="masthead-text">
         <h1>Do mutations arise by chance, or because the cell needs them?</h1>
         <p class="deck">
-          Grow a row of identical cultures from a few cells, spread each on a plate that only
-          resistant bacteria survive, and count the colonies. The two answers predict different
-          counts, and it is the spread of the counts, not their average, that decides.
+          Salvador Luria and Max Delbrück asked this in 1943 and found a way to settle it without
+          ever watching a mutation happen: grow a row of identical cultures from a few cells, spread
+          each on a plate where only resistant bacteria survive, and count the colonies. Both
+          answers predict the same average number of colonies but a very different spread, and the
+          spread is what decides. Their fluctuation test is not a museum piece — it is still the
+          standard way to measure a mutation rate, from antibiotic resistance to cancer cells
+          escaping a drug.
+        </p>
+        <p class="deck-finding">
+          This page reruns the test a few thousand times to ask how well it behaves. Its verdict
+          holds up: mutations here arise during growth, and the counts give that away every time.
+          But the famous variance-to-mean ratio turns out to say more about how many tubes you set
+          up than about the bacteria, and a mutation rate you can trust takes around a hundred
+          cultures — with ten, the estimate lands anywhere between half and nearly twice the truth.
         </p>
       </div>
       <button class="quiet" id="theme-toggle" type="button" aria-label="Switch colour theme">
@@ -432,6 +443,55 @@
               <cite>Mathematical Biosciences</cite> 162 (1999), 1–32. J. Cairns, J. Overbaugh and S.
               Miller, “The origin of mutants”, <cite>Nature</cite> 335 (1988), 142–145. The page
               shows no numbers from the 1943 paper; everything on it is simulated.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel takeaway" aria-labelledby="takeaway-title">
+        <h2 id="takeaway-title">What it comes to</h2>
+        <div class="prose">
+          <div>
+            <p>
+              <strong>The 1943 conclusion holds.</strong> Nothing on this page argues with it.
+              Mutations in the model arise during growth, before the cells ever meet the selective
+              agent, and the shape of the counts betrays it every time: a plate crowded with
+              colonies next to a plate with none is the signature of a mutation that happened early
+              in one tube and late or never in another. Induction cannot produce that pattern, and
+              the control lane — one culture split into many samples — shows the plating itself adds
+              almost no spread.
+            </p>
+            <p>
+              What the simulation adds is a caution about the numbers people quote from the test.
+            </p>
+            <ul>
+              <li>
+                <strong>The average is the wrong summary.</strong> In a typical set of 40 cultures
+                the mean colony count sits below its own expected value about nine times in ten,
+                because that expectation rides on rare jackpot tubes most experiments never see.
+              </li>
+              <li>
+                <strong
+                  >The variance-to-mean ratio belongs to the experiment, not the organism.</strong
+                >
+                Same bacteria, same mutation rate: it reads about 14 with ten cultures and about 100
+                with a hundred. It is a dependable way to say “not Poisson” and close to meaningless
+                as a number to carry between papers.
+              </li>
+              <li>
+                <strong>A mutation rate needs tubes.</strong> Ten cultures put the estimate anywhere
+                between half and nearly twice the truth; a hundred bring it inside roughly ±20%.
+              </li>
+              <li>
+                <strong>A broken assumption does not announce itself.</strong> Give the mutants a
+                three-generation lag before they can grow on the plate, or let them grow more slowly
+                than the wild type, and both estimators return a confident, wrong number.
+              </li>
+            </ul>
+            <p>
+              In one line: trust what the fluctuation test says about the question it was built for,
+              and treat any single number it hands you as something that depends on how the
+              experiment was laid out.
             </p>
           </div>
         </div>

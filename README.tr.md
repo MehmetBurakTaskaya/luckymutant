@@ -2,6 +2,8 @@
 
 **Mutasyonlar rastlantıyla mı ortaya çıkar, yoksa hücre onlara ihtiyaç duyduğu için mi?** Birkaç hücreden başlatılan paralel bakteri kültürleri büyütülür ve üç hipotez altında seçici besiyerine ekilir: mutasyonlar büyüme sırasında kendiliğinden ortaya çıkar, mutasyonları seçici ajan indükler ya da ikisinin sizin belirlediğiniz bir karışımı geçerlidir. Hipotezleri birbirinden ayıran, dirençli koloni sayılarının ortalaması değil, kültürden kültüre ne kadar dağıldığıdır.
 
+Salvador Luria ve Max Delbrück bu soruyu 1943'te sordu ve tek bir mutasyonu gözlemeden yanıtladı; geliştirdikleri **dalgalanma testi** bugün hâlâ mutasyon hızı ölçmenin standart yolu — antibiyotik direncinden ilaçtan kaçan kanser hücrelerine kadar. Burada testi birkaç bin kez yeniden koşturunca verdiği yanıt sağlam çıkıyor; ama herkesin alıntıladığı varyans/ortalama oranı bakteriden çok kaç tüp kurduğunuz hakkında konuşuyor ve güvenilir bir mutasyon hızı yaklaşık yüz kültür istiyor: on kültürle tahmin, gerçeğin yarısı ile neredeyse iki katı arasında herhangi bir yere düşebiliyor.
+
 [English](README.md) | **Türkçe**
 
 ![Her şeritte kırk kültür 21 kuşak boyunca büyüyüp ekiliyor: mutasyonların büyüme sırasında ortaya çıktığı şeritte dağınık sayılar ve iki ikramiye kültürü, plakta indüklendiği şeritte neredeyse aynı sayılar](docs/media/hero.gif)
@@ -124,6 +126,19 @@ Bütün sayılar `npm run measure` çıktısıdır (tohum 1943; aksi belirtilmed
 6. **Bozulan varsayımlar iki yöntemi de sessizce yanıltır.** Üç kuşaklık fenotipik gecikmeyle, 100 kültürde kestirimler gerçek oranın 0,12 ($p_0$) ve 0,14 (olabilirlik) katında toplandı; bu $2^{-3}$'e yakındır. Mutantlar yabanıl tipin 0,7 katı hızla büyüdüğünde olabilirlik kestirimi 0,89'a düştü, klon büyüklüklerine hiç bakmayan $p_0$ kestirimi ise yerinden oynamadı.
 
 Kestiricilerin düzgün çalışmasını ve modelin ders kitabındaki sonucu yeniden üretmesini bekliyordum; ikisi de öyle oldu. Burada Luria ve Delbrück'ün sonucuyla çelişen hiçbir şey yok. Beklemediğim, örneklem varyans/ortalama oranının bir sayı olarak ne kadar zayıf olduğuydu: o meşhur büyüklük, kaç tüp kurulduğuna bağlı.
+
+## Sonuç ne söylüyor
+
+**1943'ün vardığı sonuç ayakta.** Buradaki hiçbir şey onunla çelişmiyor. Modeldeki mutasyonlar, hücreler seçici ajanla karşılaşmadan önce, büyüme sırasında ortaya çıkıyor ve sayıların biçimi bunu her seferinde ele veriyor: koloniyle dolu bir plağın yanındaki bomboş plak, mutasyonun bir tüpte erken, diğerinde geç ya da hiç olmamasının imzasıdır. İndüksiyon bu deseni üretemez; kontrol şeridi de — tek kültürün çok sayıda örneğe bölünmesi — ekim işleminin kendisinin neredeyse hiç dağılım katmadığını gösteriyor.
+
+Benzetimin bunun üstüne eklediği şey, testten alıntılanan sayılara dair bir uyarı.
+
+- **Ortalama yanlış özet.** Tipik bir 40 kültürlük sette gözlenen ortalama koloni sayısı, kendi beklenen değerinin on seferin yaklaşık dokuzunda altında kalıyor; çünkü o beklenen değeri, çoğu deneyin hiç görmediği nadir ikramiye tüpleri taşıyor.
+- **Varyans/ortalama oranı organizmanın değil, deneyin özelliği.** Aynı bakteri, aynı mutasyon hızı: on kültürle yaklaşık 14, yüz kültürle yaklaşık 100. "Poisson değil" demenin güvenilir yolu, ama makaleden makaleye taşınacak bir sayı olarak neredeyse anlamsız.
+- **Mutasyon hızı tüp ister.** On kültür tahmini gerçeğin yarısı ile neredeyse iki katı arasında bir yere koyuyor; yüz kültür onu kabaca ±%20 bandına çekiyor.
+- **Bozulan varsayım kendini duyurmaz.** Mutantlara plakta büyüyebilmeden önce üç kuşaklık gecikme verin ya da onları yabanıl tipten yavaş büyütün; her iki tahminci de kendinden emin, yanlış bir sayı döndürür.
+
+Tek cümleyle: dalgalanma testinin, kurulduğu soruya verdiği yanıta güvenin; elinize tutuşturduğu herhangi bir sayıyı ise deneyin nasıl kurulduğuna bağlı bir büyüklük olarak görün.
 
 ## Kontroller
 
