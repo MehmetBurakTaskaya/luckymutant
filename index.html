@@ -1,0 +1,510 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Luckymutant: do mutations arise by chance, or because the cell needs them?</title>
+    <meta
+      name="description"
+      content="The Luria–Delbrück fluctuation test as an interactive simulation. Parallel bacterial cultures are grown and plated on selective medium under three hypotheses: mutation during growth, mutation induced by the selective agent, and a mixture. The counts of resistant colonies tell them apart."
+    />
+    <meta name="author" content="Mehmet Burak Taşkaya" />
+    <meta name="color-scheme" content="light dark" />
+    <meta
+      property="og:title"
+      content="Do mutations arise by chance, or because the cell needs them?"
+    />
+    <meta
+      property="og:description"
+      content="Grow parallel cultures, plate them on selective medium and count the resistant colonies. If the selective agent induced the mutations, the counts would be Poisson. They are not: an interactive Luria–Delbrück fluctuation test."
+    />
+    <meta property="og:type" content="website" />
+    <meta
+      property="og:image"
+      content="https://mehmetburaktaskaya.github.io/luckymutant/social-preview.png"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <script>
+      // The theme is set before first paint, so a dark-mode visitor never gets a flash of light.
+      (function () {
+        var stored = null;
+        try {
+          stored = localStorage.getItem('theme');
+        } catch (e) {}
+        var dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.dataset.theme = stored || (dark ? 'dark' : 'light');
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#stage">Skip to the simulation</a>
+
+    <header class="masthead">
+      <div class="masthead-text">
+        <h1>Do mutations arise by chance, or because the cell needs them?</h1>
+        <p class="deck">
+          Grow a row of identical cultures from a few cells, spread each on a plate that only
+          resistant bacteria survive, and count the colonies. The two answers predict different
+          counts, and it is the spread of the counts, not their average, that decides.
+        </p>
+      </div>
+      <button class="quiet" id="theme-toggle" type="button" aria-label="Switch colour theme">
+        <span id="theme-label">Dark</span>
+      </button>
+    </header>
+
+    <main class="layout">
+      <section class="stage" id="stage" aria-label="Simulation">
+        <div class="transport">
+          <button class="primary" id="play" type="button" aria-keyshortcuts="Space">Pause</button>
+          <button id="restart" type="button" aria-keyshortcuts="R">Restart</button>
+          <div class="stepper" role="group" aria-label="Generations per second">
+            <button id="slower" type="button" aria-label="Slower" aria-keyshortcuts="[">−</button>
+            <output id="rate" aria-live="off">4/s</output>
+            <button id="faster" type="button" aria-label="Faster" aria-keyshortcuts="]">+</button>
+          </div>
+          <button id="finish" type="button" aria-keyshortcuts="S">Skip to the count</button>
+          <button id="split-toggle" type="button" aria-pressed="false" aria-keyshortcuts="C">
+            Control: split one culture
+          </button>
+
+          <div class="seed">
+            <label for="seed">Seed</label>
+            <input id="seed" type="number" min="0" max="999999" step="1" inputmode="numeric" />
+            <button id="reseed" type="button" aria-keyshortcuts="N">New seed</button>
+          </div>
+        </div>
+
+        <p class="clock" id="clock"></p>
+
+        <div id="lanes"></div>
+
+        <div class="verdict" id="verdict" aria-live="polite">
+          <p class="verdict-line" id="verdict-line"></p>
+          <p class="verdict-detail" id="verdict-detail"></p>
+        </div>
+
+        <div class="tries" aria-label="Setups to try">
+          <span class="tries-label">Try</span>
+          <button type="button" data-preset="default">The default three</button>
+          <button type="button" data-preset="control">One culture split into samples</button>
+          <button type="button" data-preset="hundred">A hundred cultures</button>
+          <button type="button" data-preset="empty">Mostly empty plates</button>
+          <button type="button" data-preset="lag">Phenotypic lag of three generations</button>
+          <button type="button" data-preset="slow">Slow-growing mutants</button>
+          <button type="button" data-preset="tenth">Plate a tenth of each culture</button>
+          <button type="button" data-preset="induced">Third lane 90% induced</button>
+        </div>
+
+        <div class="legend" aria-label="Legend">
+          <ul>
+            <li>
+              <svg viewBox="0 0 16 16" aria-hidden="true">
+                <circle cx="8" cy="8" r="5" fill="var(--spontaneous)" />
+              </svg>
+              Resistant through a mutation during growth
+            </li>
+            <li>
+              <svg viewBox="0 0 16 16" aria-hidden="true">
+                <circle cx="8" cy="8" r="5" fill="var(--induced)" />
+              </svg>
+              Resistant through induction on the plate
+            </li>
+            <li>
+              <svg viewBox="0 0 16 16" aria-hidden="true">
+                <circle cx="8" cy="8" r="5" fill="none" stroke="var(--accent)" stroke-width="2" />
+                <circle cx="8" cy="8" r="2" fill="var(--accent)" />
+              </svg>
+              Jackpot
+            </li>
+            <li>
+              <svg viewBox="0 0 28 16" aria-hidden="true">
+                <path d="M2 8h24" stroke="var(--ink)" stroke-width="1.5" />
+                <circle cx="14" cy="8" r="2.5" fill="var(--ink)" />
+              </svg>
+              Expected under the lane’s own model
+            </li>
+            <li>
+              <svg viewBox="0 0 28 16" aria-hidden="true">
+                <path d="M2 8h24" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 3" />
+              </svg>
+              Poisson with the mean of these plates
+            </li>
+          </ul>
+          <p>
+            Each lane is one experiment, read from left to right. <strong>Growth:</strong> every
+            line that starts at the bottom is one mutant clone in one of the cultures, drawn from
+            the division that produced it to its size at plating, on a logarithmic axis. All
+            cultures of the lane share the chart. The grey line is a whole culture; it leaves the
+            top within a few generations, because mutants stay a vanishing share of the cells. The
+            narrow column on the right marks the colony count of every plate.
+            <strong>Plates:</strong> one per culture, with its resistant colonies. A plate with more
+            than 160 colonies is tinted instead of dotted in full. <strong>Counts:</strong> how many
+            plates had 0, 1, 2, 3–4, 5–8, … colonies; the axis is the same in all three lanes. The
+            dashed Poisson curve is cut off where it rises above the chart. A <em>jackpot</em> here
+            is a plate with more than ten times the median count of its lane, and more than ten
+            colonies. Click a plate, or use the arrow keys, to follow one culture through all three
+            lanes: culture 7 has the same mutations in the first and third lane.
+          </p>
+        </div>
+      </section>
+
+      <aside class="settings" aria-label="Settings">
+        <details id="settings-details">
+          <summary>Settings</summary>
+          <form id="settings" onsubmit="return false;"></form>
+          <div class="settings-actions">
+            <button id="copy-link" type="button">Copy link to this setup</button>
+            <button id="reset" type="button">Reset settings</button>
+            <button id="shortcuts-open" type="button" aria-keyshortcuts="?">
+              Keyboard shortcuts
+            </button>
+          </div>
+        </details>
+      </aside>
+
+      <section class="panel estimates" id="estimates" aria-labelledby="estimates-title">
+        <div class="panel-head">
+          <h2 id="estimates-title">From colony counts to a mutation rate</h2>
+          <p>
+            The counts above are what an experimenter would have. Two standard ways of turning them
+            into a mutation rate per cell division are applied to each lane and set against the rate
+            that actually produced the plates. <span id="estimates-truth"></span>
+          </p>
+        </div>
+        <div class="estimate-grid" id="estimates-body"></div>
+
+        <h3 class="panel-sub">How far off can one experiment be?</h3>
+        <p class="panel-lede">
+          One experiment gives one estimate. Here the whole experiment is repeated with spontaneous
+          mutation at the rate set above, with 10, 20 and 100 parallel cultures, and each repeat is
+          analysed with both methods. The histograms show the estimates as multiples of the true
+          rate, on a logarithmic axis; estimates outside the axis are stacked at its ends.
+        </p>
+        <div class="panel-controls">
+          <button class="primary" id="study-run" type="button" aria-keyshortcuts="M">
+            Run again
+          </button>
+          <label class="inline-field">
+            Experiments per design
+            <select id="study-runs">
+              <option value="500">500</option>
+              <option value="2000">2,000</option>
+              <option value="5000">5,000</option>
+            </select>
+          </label>
+          <p id="study-status" role="status"></p>
+        </div>
+        <div class="study-grid" id="study-grid"></div>
+        <p class="panel-summary" id="study-summary"></p>
+      </section>
+
+      <section class="panel how" aria-labelledby="how-title">
+        <h2 id="how-title">How it works</h2>
+        <div class="prose">
+          <div>
+            <h3>The question</h3>
+            <p>
+              Spread a culture of sensitive bacteria on a plate with a bacteriophage or an
+              antibiotic and a few resistant colonies grow. Either those cells were already
+              resistant, through mutations that happened at random while the culture grew and had
+              nothing to do with the agent, or every cell had a small chance of becoming resistant
+              when it met the agent. One plate cannot tell the two apart. Luria and Delbrück (1943)
+              saw that many small cultures can.
+            </p>
+            <p>
+              If resistance is induced on the plate, each of the <var>N</var><sub>t</sub> plated
+              cells is an independent trial and the number of colonies is Poisson distributed:
+              cultures treated alike differ only by sampling error, and the variance of the counts
+              equals their mean. If mutations arise during growth, a culture in which one happened
+              early carries a whole clone of resistant descendants by the time of plating, a culture
+              in which one happened late carries one or two, and most carry something in between.
+              The counts then fluctuate far more than sampling error allows. That comparison of
+              variance with mean is the fluctuation test.
+            </p>
+            <h3>Growth, as simulated</h3>
+            <p>
+              Every culture starts with <var>N</var><sub>0</sub> sensitive cells and is plated at
+              <var>N</var><sub>t</sub>. Getting there by binary fission takes <var>N</var
+              ><sub>t</sub> − <var>N</var><sub>0</sub> divisions. Each division gives one resistant
+              daughter with probability <var>μ</var>, the mutation rate per cell division, so the
+              number of mutations in a culture is Poisson with mean
+            </p>
+            <p class="equation">
+              <var>m</var> = <var>μ</var> (<var>N</var><sub>t</sub> − <var>N</var><sub>0</sub>)
+            </p>
+            <p>
+              Every division is equally likely to be the one that mutates. Half of all divisions
+              happen in the last generation, a quarter in the one before, so most mutations are
+              late. In terms of culture size: the size <var>n</var> at which a mutation happens is
+              uniformly distributed between <var>N</var><sub>0</sub> and <var>N</var><sub>t</sub>.
+            </p>
+            <p>
+              From its first cell the clone grows as a pure birth process, each cell dividing after
+              an exponentially distributed time, at <var>w</var> times the rate of the wild type
+              (the relative fitness of mutants before selection). After the time the wild type needs
+              to grow from <var>n</var> to <var>N</var><sub>t</sub>, the clone size <var>K</var> is
+              geometric:
+            </p>
+            <p class="equation">
+              P(<var>K</var> = <var>k</var>) = <var>p</var> (1 − <var>p</var>)<sup>k−1</sup>, &nbsp;
+              <var>p</var> = (<var>n</var> / <var>N</var><sub>t</sub>)<sup>w</sup>
+            </p>
+            <p>
+              This is the formulation of Lea and Coulson (1949). The simulation draws the number of
+              mutations, a culture size for each, and a clone size for each. No cell is tracked, so
+              a culture of 10<sup>10</sup> cells costs as little as one of 10<sup>5</sup>, and
+              nothing is approximated beyond the model itself. The wild type grows
+              deterministically; all the chance is in when the mutations happen and how their clones
+              grow.
+            </p>
+            <h3>Lag, plating and induction</h3>
+            <p>
+              <strong>Phenotypic lag.</strong> A new mutant is not resistant at once: what the cell
+              made before the mutation, a phage receptor for instance, has to be diluted out over a
+              few divisions. Here a clone is resistant only if its mutation is at least
+              <var>L</var> wild-type generations old at plating. Younger clones are drawn dashed and
+              die on the plate.
+            </p>
+            <p>
+              <strong>Plating.</strong> Each cell reaches the plate and is counted with probability
+              <var>z</var>, the share of the culture plated times the plating efficiency. The
+              colonies from each clone are a binomial draw from its cells.
+            </p>
+            <p>
+              <strong>Induction.</strong> In the induced lane no mutant exists before plating. Each
+              of the <var>z</var><var>N</var><sub>t</sub> plated cells becomes resistant with
+              probability <var>π</var>, a binomial draw that is Poisson for all practical purposes.
+              By default <var>π</var> is set so that the induced lane expects exactly as many
+              colonies as the spontaneous one, which is the fair comparison: the hypotheses then
+              agree on the mean and differ only in the spread.
+            </p>
+            <p>
+              <strong>The third lane</strong> moves a share <var>a</var> of the mutation supply from
+              growth to the plate: mutations arise during growth at rate (1 − <var>a</var>)<var
+                >μ</var
+              >
+              and plated cells are induced with probability <var>a</var><var>π</var>. Its cultures
+              keep a random (1 − <var>a</var>) of the first lane’s mutations, so the same jackpots
+              appear, thinned out.
+            </p>
+            <h3>The control</h3>
+            <p>
+              Luria and Delbrück also plated several samples from one culture. Those samples share
+              one history, so they differ only by the sampling of cells. Here the single culture has
+              the volume of all the parallel cultures together, is inoculated and grown to the same
+              densities, and is divided into as many samples as there are plates, so a sample holds
+              as many cells as a separate culture would. The counts are a multinomial draw, and the
+              expected sample variance equals the mean exactly. The ratio comes out at 1 under every
+              hypothesis, which shows that the fluctuation is between cultures and not an artefact
+              of plating.
+            </p>
+          </div>
+          <div>
+            <h3>What theory says</h3>
+            <p>
+              With <var>w</var> = 1, no lag, full plating and an inoculum that is negligible next to
+              the final culture, averaging the geometric clone size over the uniform
+              <var>n</var> gives clones of size <var>k</var> with probability 1/(<var>k</var>(<var
+                >k</var
+              >
+              + 1)). A Poisson number of such clones has the Luria–Delbrück distribution, computed
+              here with the recursion of Ma, Sandri and Sarkar (1992):
+            </p>
+            <p class="equation">
+              <var>p</var><sub>0</sub> = e<sup>−m</sup>, &nbsp; <var>p</var><sub>n</sub> =
+              (<var>m</var>/<var>n</var>) Σ<sub>i=0</sub><sup>n−1</sup> <var>p</var><sub>i</sub> /
+              (<var>n</var> − <var>i</var> + 1)
+            </p>
+            <p>
+              Its tail falls off only as <var>m</var>/<var>n</var>: about one culture in
+              <var>n</var>/<var>m</var> has more than <var>n</var> mutants. That tail is the
+              jackpots, and it is why the mean of a few cultures says little. The expected number of
+              mutants is
+            </p>
+            <p class="equation">
+              E[<var>r</var>] = <var>μ</var> <var>N</var><sub>t</sub> ln(<var>N</var><sub>t</sub> /
+              <var>N</var><sub>0</sub>) = <var>μ</var> <var>N</var><sub>t</sub> <var>g</var> ln 2
+            </p>
+            <p>
+              for <var>g</var> generations of growth: the mutant <em>fraction</em> rises by
+              <var>μ</var> ln 2 with every generation, where induction would keep it constant. The
+              variance is of the order of <var>μ</var><var>N</var><sub>t</sub><sup>2</sup> /
+              <var>N</var><sub>0</sub>, so the theoretical variance-to-mean ratio is enormous, about
+              280,000 with the default settings. No real set of cultures comes near it, because it
+              is carried by mutations in the first few divisions, which almost never happen.
+            </p>
+            <p>
+              For other settings the curve in each lane is the exact distribution for the model as
+              simulated. The colonies left by one mutation are averaged over
+              <var>n</var> numerically, with the lag, the fitness <var>w</var>, the plated share
+              <var>z</var>
+              and the finite inoculum in place, and the same recursion in its general form (Panjer’s
+              recursion for a compound Poisson sum) gives the counts; induction adds an independent
+              Poisson term. The table is exact up to 2,048 colonies. Beyond that the curve uses the
+              chance that a single clone alone exceeds the count, which is accurate to about a
+              percent there; if most cultures are expected beyond the table, the curve stops where
+              the table ends.
+            </p>
+            <h3>Estimating the mutation rate</h3>
+            <p>
+              <strong>The p<sub>0</sub> method</strong> uses only the share of plates without
+              colonies. A culture has none exactly when it had no mutation, so
+            </p>
+            <p class="equation">
+              <var>p</var><sub>0</sub> = e<sup>−m</sup>, &nbsp; <var>m̂</var> = −ln <var>p</var
+              ><sub>0</sub>, &nbsp; <var>μ̂</var> = <var>m̂</var> / (<var>N</var><sub>t</sub> −
+              <var>N</var><sub>0</sub>)
+            </p>
+            <p>
+              It needs at least one empty and one non-empty plate. When only a share <var>z</var> is
+              plated, a clone can be missed altogether; with the clone sizes above this happens with
+              probability 1 + <var>z</var> ln <var>z</var> / (1 − <var>z</var>), and the estimate is
+              corrected to <var>m̂</var> = −ln <var>p</var><sub>0</sub> · (<var>z</var> − 1) / (<var
+                >z</var
+              >
+              ln <var>z</var>).
+            </p>
+            <p>
+              <strong>Maximum likelihood</strong> uses every count: <var>m̂</var> is the value under
+              which the Luria–Delbrück distribution, thinned for the plated share, makes the
+              observed counts most probable. Counts of 512 or more enter as “at least 512”, which
+              keeps the likelihood exact and the recursion short.
+            </p>
+            <p>
+              Both assume the classical conditions. Set a phenotypic lag and both come out low, by
+              about a factor of 2<sup>L</sup>, because the youngest mutations are invisible. Let
+              mutants grow at 0.7 times the rate of the wild type and the likelihood estimate drops
+              by about a tenth, while the p<sub>0</sub> estimate, which never looks at clone sizes,
+              stays where it was.
+            </p>
+            <h3>What this leaves out</h3>
+            <ul>
+              <li>
+                The wild type grows deterministically and never stops: no stationary phase, no
+                death, and every culture reaches exactly <var>N</var><sub>t</sub>. In practice final
+                numbers differ between tubes, which adds variance of its own.
+              </li>
+              <li>
+                With only a handful of cells in the inoculum the first divisions of a real culture
+                are irregular. The model ignores that, and it lets a clone from the very first
+                divisions outgrow the culture it lives in. Both matter only for mutations too early
+                to occur at realistic rates.
+              </li>
+              <li>
+                Mutant clones divide at exponentially distributed intervals. Real division times
+                vary less, which shifts the probabilities of the smallest counts somewhat; a model
+                with perfectly synchronous divisions, where clones have 1, 2, 4, 8 … cells, is the
+                other extreme.
+              </li>
+              <li>
+                Mutants are too rare to slow the wild type down, a mutation produces one mutant
+                daughter, and there is no back mutation.
+              </li>
+              <li>Phenotypic lag is all or nothing and counted in wild-type generations.</li>
+              <li>
+                Plating is an independent draw per cell: no crowding on dense plates, no colonies
+                that arise on the plate after plating, and one rate of induction for all cells.
+              </li>
+              <li>
+                The lines in the growth chart are straight from a clone’s first cell to its final
+                size. The model fixes those two points, not the path between them.
+              </li>
+              <li>
+                The induced lane is the 1943 alternative in its simplest form. Rejecting it shows
+                that resistant mutants exist before selection. It does not show that no mutation is
+                ever influenced by the conditions on the plate, a question reopened by Cairns,
+                Overbaugh and Miller (1988) and debated since.
+              </li>
+            </ul>
+            <h3>Where this comes from</h3>
+            <p>
+              S. E. Luria and M. Delbrück, “Mutations of bacteria from virus sensitivity to virus
+              resistance”, <cite>Genetics</cite> 28 (1943), 491–511. D. E. Lea and C. A. Coulson,
+              “The distribution of the numbers of mutants in bacterial populations”,
+              <cite>Journal of Genetics</cite> 49 (1949), 264–285. W. T. Ma, G. vH. Sandri and S.
+              Sarkar, “Analysis of the Luria–Delbrück distribution using discrete convolution
+              powers”, <cite>Journal of Applied Probability</cite> 29 (1992), 255–267. P. L. Foster,
+              “Methods for determining spontaneous mutation rates”,
+              <cite>Methods in Enzymology</cite> 409 (2006), 195–213. Q. Zheng, “Progress of a half
+              century in the study of the Luria–Delbrück distribution”,
+              <cite>Mathematical Biosciences</cite> 162 (1999), 1–32. J. Cairns, J. Overbaugh and S.
+              Miller, “The origin of mutants”, <cite>Nature</cite> 335 (1988), 142–145. The page
+              shows no numbers from the 1943 paper; everything on it is simulated.
+            </p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="colophon">
+      <p>
+        Made by
+        <a href="https://github.com/MehmetBurakTaskaya" rel="author">Mehmet Burak Taşkaya</a>. One
+        of a few small simulations of single questions.
+        <a href="https://github.com/MehmetBurakTaskaya/luckymutant">Source on GitHub</a>, MIT
+        licensed.
+      </p>
+    </footer>
+
+    <dialog id="shortcuts" aria-labelledby="shortcuts-title">
+      <h2 id="shortcuts-title">Keyboard shortcuts</h2>
+      <dl>
+        <div>
+          <dt><kbd>Space</kbd></dt>
+          <dd>Play or pause</dd>
+        </div>
+        <div>
+          <dt><kbd>[</kbd> <kbd>]</kbd></dt>
+          <dd>Fewer or more generations per second</dd>
+        </div>
+        <div>
+          <dt><kbd>.</kbd></dt>
+          <dd>Pause and advance one generation</dd>
+        </div>
+        <div>
+          <dt><kbd>R</kbd></dt>
+          <dd>Restart from the inoculum</dd>
+        </div>
+        <div>
+          <dt><kbd>S</kbd></dt>
+          <dd>Skip to the colony count</dd>
+        </div>
+        <div>
+          <dt><kbd>←</kbd> <kbd>→</kbd></dt>
+          <dd>Follow the previous or next culture</dd>
+        </div>
+        <div>
+          <dt><kbd>J</kbd></dt>
+          <dd>Follow the fullest plate of the first lane</dd>
+        </div>
+        <div>
+          <dt><kbd>C</kbd></dt>
+          <dd>Control: one culture split into samples</dd>
+        </div>
+        <div>
+          <dt><kbd>N</kbd></dt>
+          <dd>New seed</dd>
+        </div>
+        <div>
+          <dt><kbd>M</kbd></dt>
+          <dd>Repeat the experiments of the estimator study</dd>
+        </div>
+        <div>
+          <dt><kbd>T</kbd></dt>
+          <dd>Light or dark theme</dd>
+        </div>
+        <div>
+          <dt><kbd>?</kbd></dt>
+          <dd>This list</dd>
+        </div>
+      </dl>
+      <form method="dialog">
+        <button class="primary" type="submit">Close</button>
+      </form>
+    </dialog>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
